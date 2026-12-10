@@ -1,3 +1,4 @@
+#include <mutex>
 #include <sstream>
 #include "DirectedSubGraph.hpp"
 #include "DirectedGraph.hpp"
@@ -16,6 +17,15 @@ namespace boost_graph {
 
 std::map<GraphId, GraphElementId> DirectedGraph::msNewVertexId;
 std::map<GraphId, GraphElementId> DirectedGraph::msNewEdgeId;
+
+namespace utils {
+// Guards the process-wide maps of the next element ids per graph
+std::mutex& elementIdMutex()
+{
+    static std::mutex mutex;
+    return mutex;
+}
+} // end namespace utils
 
 BaseGraph::Ptr DirectedGraph::copy() const
 {
@@ -59,7 +69,11 @@ GraphElementId DirectedGraph::addVertexInternal(const Vertex::Ptr& vertex)
     VertexDescriptor vertexDescriptor = boost::add_vertex(mGraph);
     mGraph[vertexDescriptor] = vertex;
 
-    GraphElementId newVertexId = msNewVertexId[getId()]++;
+    GraphElementId newVertexId;
+    {
+        std::lock_guard<std::mutex> lock(utils::elementIdMutex());
+        newVertexId = msNewVertexId[getId()]++;
+    }
 
     // Set the internal index property (This probably shouldn't be done.)
     //::boost::put( index, vertexDescriptor, newVertexId);
@@ -120,7 +134,11 @@ EdgeDescriptor DirectedGraph::getEdgeDescriptor(const Edge::Ptr& edge) const
 
 GraphElementId DirectedGraph::addEdgeInternal(const Edge::Ptr& edge, GraphElementId sourceVertexId, GraphElementId targetVertexId)
 {
-    GraphElementId newEdgeId = msNewEdgeId[getId()]++;
+    GraphElementId newEdgeId;
+    {
+        std::lock_guard<std::mutex> lock(utils::elementIdMutex());
+        newEdgeId = msNewEdgeId[getId()]++;
+    }
     std::pair<EdgeDescriptor, bool> result = boost::add_edge(mVertexMap[sourceVertexId], mVertexMap[targetVertexId], mGraph);
     EdgeDescriptor edgeDescriptor = result.first;
     mGraph[edgeDescriptor] = edge;

@@ -2,21 +2,34 @@
 #include <limits>
 #include <sstream>
 #include <boost/lexical_cast.hpp>
+#include <mutex>
 
 namespace graph_analysis {
 
 boost::uuids::random_generator GraphElement::msUuidGenerator;
 std::map<GraphElementUuid, function<GraphElement::Ptr()> > GraphElement::msGraphElements;
 
-GraphElement::GraphElement(const std::string& label)
-    : mUuid(msUuidGenerator())
-    , mLabel(label)
+namespace utils {
+// Guards the process-wide uuid generator and graph element registry, which
+// are used whenever a graph element is created or destroyed
+std::mutex& registryMutex()
 {
+    static std::mutex mutex;
+    return mutex;
+}
+} // end namespace utils
+
+GraphElement::GraphElement(const std::string& label)
+    : mLabel(label)
+{
+    std::lock_guard<std::mutex> lock(utils::registryMutex());
+    mUuid = msUuidGenerator();
     msGraphElements[mUuid] = bind(&GraphElement::getSharedFromThis,this);
 }
 
 GraphElement::~GraphElement()
 {
+    std::lock_guard<std::mutex> lock(utils::registryMutex());
     msGraphElements.erase(mUuid);
 }
 
@@ -39,10 +52,18 @@ GraphElementId GraphElement::getId(GraphId graphId) const
 
 GraphElement::Ptr GraphElement::fromUuid(const GraphElementUuid& uuid)
 {
-    std::map<GraphElementUuid, function<GraphElement::Ptr()> >::iterator it = msGraphElements.find(uuid);
-    if(it != msGraphElements.end())
+    function<GraphElement::Ptr()> getter;
     {
-        return it->second();
+        std::lock_guard<std::mutex> lock(utils::registryMutex());
+        std::map<GraphElementUuid, function<GraphElement::Ptr()> >::iterator it = msGraphElements.find(uuid);
+        if(it != msGraphElements.end())
+        {
+            getter = it->second;
+        }
+    }
+    if(getter)
+    {
+        return getter();
     } else {
         std::stringstream ss;
         ss << uuid;

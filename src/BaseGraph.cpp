@@ -1,3 +1,4 @@
+#include <mutex>
 #include "BaseGraph.hpp"
 #include <base-logging/Logging.hpp>
 #include <sstream>
@@ -10,6 +11,17 @@ namespace graph_analysis {
 
 GraphId BaseGraph::msId = 0;
 
+namespace utils {
+
+GraphId nextGraphId(GraphId& id)
+{
+    static std::mutex mutex;
+    std::lock_guard<std::mutex> lock(mutex);
+    return ++id;
+}
+
+} // end namespace utils
+
 std::map<BaseGraph::ImplementationType, std::string> BaseGraph::ImplementationTypeTxt = InitMap<BaseGraph::ImplementationType, std::string>
     (BOOST_DIRECTED_GRAPH, "boost_graph::DirectedGraph")
     (LEMON_DIRECTED_GRAPH, "lemon::DirectedGraph")
@@ -17,7 +29,7 @@ std::map<BaseGraph::ImplementationType, std::string> BaseGraph::ImplementationTy
     ;
 
 BaseGraph::BaseGraph(ImplementationType type, bool directed)
-    : mId(msId++)
+    : mId(utils::nextGraphId(msId))
     , mImplementationType(type)
     , mDirected(directed)
 {
