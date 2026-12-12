@@ -195,7 +195,7 @@ rock_library(graph_analysis
         utils/Filesystem.hpp
         ${EXTRA_HPP}
     DEPS_PKGCONFIG
-        lemon snap base-lib gexf numeric libgvc utilmm yaml-cpp
+        lemon snap base-lib gexf numeric libgvc yaml-cpp
     DEPS
         ${Boost_LIBRARIES}
 )
@@ -324,6 +324,11 @@ set(GUI_UI
         gui/dialogs/property_dialog_gui.ui
         gui/dialogs/swap_filters_dialog_gui.ui
     )
+
+# Installation path of the icons (installed by the top-level CMakeLists.txt),
+# as <sharedir>/icons/ in graph_analysis.pc; see IconManager::getIconRootPath
+set_source_files_properties(gui/IconManager.cpp PROPERTIES
+    COMPILE_DEFINITIONS "GRAPH_ANALYSIS_ICON_DIR=\"${CMAKE_INSTALL_PREFIX}/share/graph_analysis/icons/\"")
 
 rock_qt_library(
     TARGETPREFIX graph_analysis

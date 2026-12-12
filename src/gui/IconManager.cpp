@@ -1,5 +1,4 @@
 #include "IconManager.hpp"
-#include <utilmm/configfile/pkgconfig.hh>
 #include <stdexcept>
 #include <QFileInfo>
 
@@ -8,19 +7,21 @@ namespace gui {
 
 std::string IconManager::getIconRootPath()
 {
-    try {
-        utilmm::pkgconfig pkg("graph_analysis");
-        return pkg.get("sharedir") + "/icons/";
-    } catch(...)
-    {
-        throw std::runtime_error("graph_analysis::gui::IconManager: graph_analysis is not installed - failed to find icon dir");
-    }
+    // <sharedir>/icons/ of graph_analysis' pkg-config file, i.e. of the
+    // installation prefix: fixed at build time (src/CMakeLists.txt)
+    return GRAPH_ANALYSIS_ICON_DIR;
 }
 
 IconManager::IconManager()
 {
     // setting up all icons
     std::string pathToIcons = IconManager::getIconRootPath();
+    if(!QFileInfo(QString::fromUtf8(pathToIcons.c_str())).isDir())
+    {
+        throw std::runtime_error("graph_analysis::gui::IconManager: icon directory '"
+                + pathToIcons + "' does not exist -- graph_analysis is not installed"
+                " (in the prefix it was built for)");
+    }
 
     //        taken_from: www.softicons.com         //        commercial_usage: NOT allowed
     loadIcon(mIconMap["addNode"], pathToIcons + "addNode.png");
