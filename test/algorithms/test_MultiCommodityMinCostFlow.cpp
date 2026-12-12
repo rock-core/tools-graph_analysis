@@ -1133,4 +1133,80 @@ BOOST_AUTO_TEST_CASE(multi_commodity_min_cost_flow_9)
     }
 
 }
+/**
+ * Combined capacity of a group of commodities on edges other than the first
+ * one (in the order of the LP columns):
+ *
+ *      v0 -- a ------------> v1
+ *      v0 -- b1 --> v2 -- b2 --> v1
+ *
+ * Two commodities with 5 units each from v0 to v1. Variant 1: a is cheap and
+ * limited to 4, so 6 units take b1, b2. Variant 2: b1, b2 are cheap and b2 is
+ * limited to 4, so 6 units take a. A bound applied to the columns of another
+ * edge than the one it was set on changes the result in at least one of the
+ * variants, whatever edge comes first
+ */
+BOOST_AUTO_TEST_CASE(multi_commodity_min_cost_flow_sub_capacity_not_first_edge)
+{
+    uint32_t commodities = 2;
+    for(bool limitDirect : {true, false})
+    {
+        BaseGraph::Ptr graph = BaseGraph::getInstance();
+
+        MultiCommodityMinCostFlow::vertex_t::Ptr v0( new MultiCommodityMinCostFlow::vertex_t(commodities));
+        MultiCommodityMinCostFlow::vertex_t::Ptr v1( new MultiCommodityMinCostFlow::vertex_t(commodities));
+        MultiCommodityMinCostFlow::vertex_t::Ptr v2( new MultiCommodityMinCostFlow::vertex_t(commodities));
+        for(size_t i = 0; i < commodities; ++i)
+        {
+            v0->setCommoditySupply(i, 5);
+            v1->setCommoditySupply(i, -5);
+        }
+
+        MultiCommodityMinCostFlow::edge_t::Ptr a(new MultiCommodityMinCostFlow::edge_t(commodities));
+        a->setSourceVertex(v0);
+        a->setTargetVertex(v1);
+        MultiCommodityMinCostFlow::edge_t::Ptr b1(new MultiCommodityMinCostFlow::edge_t(commodities));
+        b1->setSourceVertex(v0);
+        b1->setTargetVertex(v2);
+        MultiCommodityMinCostFlow::edge_t::Ptr b2(new MultiCommodityMinCostFlow::edge_t(commodities));
+        b2->setSourceVertex(v2);
+        b2->setTargetVertex(v1);
+
+        for(const MultiCommodityMinCostFlow::edge_t::Ptr& e : { a, b1, b2 })
+        {
+            e->setCapacityUpperBound(100);
+            for(size_t i = 0; i < commodities; ++i)
+            {
+                e->setCommodityCapacityUpperBound(i, 100);
+                if(e == a)
+                {
+                    e->setCommodityCost(i, limitDirect ? 1 : 10);
+                } else {
+                    e->setCommodityCost(i, limitDirect ? 10 : 1);
+                }
+            }
+        }
+        MultiCommodityEdge::CommoditySet group = {0, 1};
+        MultiCommodityMinCostFlow::edge_t::Ptr limited = limitDirect ? a : b2;
+        MultiCommodityMinCostFlow::edge_t::Ptr other = limitDirect ? b2 : a;
+        limited->setSubCapacityUpperBound(group, 4);
+
+        graph->addEdge(a);
+        graph->addEdge(b1);
+        graph->addEdge(b2);
+
+        for(LPSolver::Type solverType : solverTypes)
+        {
+            BOOST_TEST_MESSAGE("Solver: " << LPSolver::TypeTxt[solverType] << ", limit on " << (limitDirect ? "a" : "b2"));
+            std::string prefixPath("/tmp/graph_analysis-test-algorithms-multi_commodity_min_cost_flow_sub_capacity");
+            MultiCommodityMinCostFlow minCostFlow(graph, commodities, solverType);
+            checkSolverResult(minCostFlow.solve(prefixPath),
+                    { LPSolver::STATUS_OPTIMAL, LPSolver::SOLUTION_FOUND });
+
+            BOOST_CHECK_EQUAL(limited->getCommodityFlow(0) + limited->getCommodityFlow(1), 4);
+            BOOST_CHECK_EQUAL(other->getCommodityFlow(0) + other->getCommodityFlow(1), 6);
+        }
+    }
+}
+
 BOOST_AUTO_TEST_SUITE_END();

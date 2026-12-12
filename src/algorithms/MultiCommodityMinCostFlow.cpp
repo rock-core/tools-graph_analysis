@@ -153,6 +153,8 @@ std::string MultiCommodityMinCostFlow::createProblemCPLEX()
         lpRow.bounds = lp::Bounds(0.0, capacityUpperBound, lp::LowerUpper);
 
         // Bounds on individual commodity capacities
+        // (first column of this edge, for the combined capacities below)
+        size_t edgeColumnStart = col;
         for(size_t k = 0; k < mCommodities; ++k,++col)
         {
             std::string cs = mpSolver->getVariableNameByColumnIdx(col);
@@ -191,7 +193,7 @@ std::string MultiCommodityMinCostFlow::createProblemCPLEX()
             // define left hand site sum of column value
             for(uint32_t commodity : sub.first)
             {
-                std::string cs = mpSolver->getVariableNameByColumnIdx( columnBaseLine + commodity );
+                std::string cs = mpSolver->getVariableNameByColumnIdx( edgeColumnStart + commodity );
                 // 'activate' the variable
                 lp::MatrixEntry matrixEntry(cs, 1.0);
                 subCapacityRow.entries.push_back(matrixEntry);
