@@ -26,7 +26,7 @@ GridLayout::GridLayout(QWidget* parent)
 
 
     layouts::GridLayout::Ptr gridLayout;
-    if(gridLayout = getGridLayout())
+    if((gridLayout = getGridLayout()))
     {
         mUi->columnScalingSpinBox->setValue( gridLayout->getColumnScalingFactor());
         mUi->rowScalingSpinBox->setValue( gridLayout->getRowScalingFactor());
@@ -49,7 +49,7 @@ int GridLayout::execute()
 void GridLayout::updateRowScaling(double value)
 {
     layouts::GridLayout::Ptr gridLayout;
-    if(gridLayout = getGridLayout())
+    if((gridLayout = getGridLayout()))
     {
         gridLayout->setRowScalingFactor(value);
     }
@@ -58,7 +58,7 @@ void GridLayout::updateRowScaling(double value)
 void GridLayout::updateColumnScaling(double value)
 {
     layouts::GridLayout::Ptr gridLayout;
-    if(gridLayout = getGridLayout())
+    if((gridLayout = getGridLayout()))
     {
         gridLayout->setColumnScalingFactor(value);
     }
@@ -67,7 +67,7 @@ void GridLayout::updateColumnScaling(double value)
 void GridLayout::updateColumnOffset(int value)
 {
     layouts::GridLayout::Ptr gridLayout;
-    if(gridLayout = getGridLayout())
+    if((gridLayout = getGridLayout()))
     {
         gridLayout->setColumnOffset(value);
     }
@@ -76,7 +76,7 @@ void GridLayout::updateColumnOffset(int value)
 void GridLayout::updateRowOffset(int value)
 {
     layouts::GridLayout::Ptr gridLayout;
-    if(gridLayout = getGridLayout())
+    if((gridLayout = getGridLayout()))
     {
         gridLayout->setRowOffset(value);
     }

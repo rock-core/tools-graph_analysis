@@ -8,6 +8,9 @@
 #include <QTranslator>
 #include <QMessageBox>
 #include <QPainter>
+#if QT_VERSION >= QT_VERSION_CHECK(5, 3, 0)
+#include <QPageSize>
+#endif
 #include <QPrinter>
 #include <QPrintDialog>
 #include <QSvgGenerator>
@@ -288,8 +291,13 @@ void IODialog::exportSceneAsPdf(QGraphicsScene* scene, QString filename, QWidget
     }
 
     QPrinter printer(QPrinter::HighResolution); // 1200 dpi
+#if QT_VERSION >= QT_VERSION_CHECK(5, 3, 0)
+    printer.setPageSize(QPageSize(QPageSize::A4));
+    printer.setPageOrientation(QPageLayout::Landscape);
+#else
     printer.setPaperSize(QPrinter::A4);
     printer.setOrientation(QPrinter::Landscape);
+#endif
     printer.setOutputFormat(QPrinter::PdfFormat);
     printer.setOutputFileName(filename);
 
