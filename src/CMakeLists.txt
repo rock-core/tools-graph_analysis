@@ -1,4 +1,7 @@
-find_package(Boost REQUIRED filesystem system serialization)
+find_package(Boost REQUIRED
+    COMPONENTS filesystem serialization
+    OPTIONAL_COMPONENTS system
+)
 find_package(SCIP)
 
 rock_find_qt4(OPTIONAL QtGui QtSvg)
@@ -194,8 +197,7 @@ rock_library(graph_analysis
     DEPS_PKGCONFIG
         lemon snap base-lib gexf numeric libgvc utilmm yaml-cpp
     DEPS
-        Boost::serialization
-        Boost::filesystem
+        ${Boost_LIBRARIES}
 )
 target_link_libraries(graph_analysis cgraph gomp)
 
@@ -354,8 +356,6 @@ rock_qt_executable(
 rock_executable(graph_analysis-bm Benchmark.cpp
     DEPS graph_analysis
     DEPS_PLAIN rt
-        Boost_FILESYSTEM
-        Boost_SYSTEM
     NOINSTALL)
 
 rock_executable(graph_analysis-reader utils/GraphReaderMain.cpp

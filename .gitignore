@@ -3,3 +3,4 @@ build_*
 !build/**/icons/*
 *.sw?
 docs/
+.cache
