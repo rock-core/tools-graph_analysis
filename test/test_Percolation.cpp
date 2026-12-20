@@ -89,6 +89,10 @@ BOOST_AUTO_TEST_CASE(random_uniform_edge_removal)
 {
     for(int i = BaseGraph::BOOST_DIRECTED_GRAPH; i < BaseGraph::IMPLEMENTATION_TYPE_END; ++i)
     {
+        if(!BaseGraph::isImplementationAvailable(static_cast<BaseGraph::ImplementationType>(i)))
+        {
+            continue;
+        }
         BaseGraph::Ptr graph = BaseGraph::getInstance(static_cast<BaseGraph::ImplementationType>(i));
         BOOST_TEST_MESSAGE("BaseGraph implementation: " << graph->getImplementationTypeName());
 

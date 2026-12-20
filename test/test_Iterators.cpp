@@ -10,6 +10,10 @@ BOOST_AUTO_TEST_CASE(lemon_like)
 {
     for(int i = BaseGraph::BOOST_DIRECTED_GRAPH; i < BaseGraph::IMPLEMENTATION_TYPE_END; ++i)
     {
+        if(!BaseGraph::isImplementationAvailable(static_cast<BaseGraph::ImplementationType>(i)))
+        {
+            continue;
+        }
         BaseGraph::Ptr graph = BaseGraph::getInstance(static_cast<BaseGraph::ImplementationType>(i));
 
         Vertex::Ptr v0( new Vertex());
@@ -88,6 +92,10 @@ BOOST_AUTO_TEST_CASE(stl_like)
 {
     for(int i = BaseGraph::BOOST_DIRECTED_GRAPH; i < BaseGraph::IMPLEMENTATION_TYPE_END; ++i)
     {
+        if(!BaseGraph::isImplementationAvailable(static_cast<BaseGraph::ImplementationType>(i)))
+        {
+            continue;
+        }
         BaseGraph::Ptr graph = BaseGraph::getInstance(static_cast<BaseGraph::ImplementationType>(i));
 
         Vertex::Ptr v0( new Vertex());

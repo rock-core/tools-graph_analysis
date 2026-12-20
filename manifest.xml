@@ -15,7 +15,7 @@
     <depend package="base/numeric" />
     <depend package="boost" />
     <depend package="external/lemon" />
-    <depend package="external/snap" />
+    <depend package="external/snap" optional="1"/>
     <depend package="external/gexf" />
     <depend package="graphviz" />
     <depend package="glpk" optional="1" />

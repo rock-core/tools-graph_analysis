@@ -6,7 +6,9 @@
 #include <numeric/Stats.hpp>
 
 #include "lemon/Graph.hpp"
+#ifdef WITH_SNAP
 #include "snap/Graph.hpp"
+#endif
 
 struct Benchmark
 {
@@ -180,6 +182,10 @@ int main(int argc, char** argv)
     using namespace graph_analysis;
     for(int i = BaseGraph::BOOST_DIRECTED_GRAPH; i < BaseGraph::IMPLEMENTATION_TYPE_END; ++i)
     {
+        if(!BaseGraph::isImplementationAvailable(static_cast<BaseGraph::ImplementationType>(i)))
+        {
+            continue;
+        }
         BaseGraph::Ptr graphX = BaseGraph::getInstance(static_cast<BaseGraph::ImplementationType>(i));
         std::string graphName = graphX->getImplementationTypeName();
 
@@ -359,6 +365,7 @@ int main(int argc, char** argv)
         } // splits
     }
 
+#ifdef WITH_SNAP
     {
         for(int s = 1; s <= splits; ++s)
         {
@@ -437,6 +444,7 @@ int main(int argc, char** argv)
             benchmarks.push_back(graphMark);
         }
     }
+#endif
 
     std::ofstream logFile(Benchmark::getLogFilename(logDir,"benchmark","report").c_str());
     std::vector<Benchmark>::const_iterator cit = benchmarks.begin();

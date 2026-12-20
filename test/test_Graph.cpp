@@ -1,6 +1,5 @@
 #include <boost/test/unit_test.hpp>
 #include <graph_analysis/lemon/Graph.hpp>
-#include <graph_analysis/snap/Graph.hpp>
 #include <graph_analysis/filters/CommonFilters.hpp>
 #include <graph_analysis/BipartiteGraph.hpp>
 
@@ -14,6 +13,10 @@ BOOST_AUTO_TEST_CASE(add_remove_edges_and_vertices)
 {
     for(int i = BaseGraph::BOOST_DIRECTED_GRAPH; i < BaseGraph::IMPLEMENTATION_TYPE_END; ++i)
     {
+        if(!BaseGraph::isImplementationAvailable(static_cast<BaseGraph::ImplementationType>(i)))
+        {
+            continue;
+        }
         {
             BaseGraph::Ptr graph = BaseGraph::getInstance(static_cast<BaseGraph::ImplementationType>(i));
             BOOST_TEST_MESSAGE("BaseGraph implementation: " << graph->getImplementationTypeName());
@@ -69,6 +72,10 @@ BOOST_AUTO_TEST_CASE(clone)
 {
     for(int i = BaseGraph::BOOST_DIRECTED_GRAPH; i < BaseGraph::IMPLEMENTATION_TYPE_END; ++i)
     {
+        if(!BaseGraph::isImplementationAvailable(static_cast<BaseGraph::ImplementationType>(i)))
+        {
+            continue;
+        }
         BaseGraph::Ptr graph = BaseGraph::getInstance(static_cast<BaseGraph::ImplementationType>(i));
         BOOST_TEST_MESSAGE("BaseGraph implementation: " << graph->getImplementationTypeName());
 
@@ -108,6 +115,10 @@ BOOST_AUTO_TEST_CASE(clone_edges)
 {
     for(int i = BaseGraph::BOOST_DIRECTED_GRAPH; i < BaseGraph::IMPLEMENTATION_TYPE_END; ++i)
     {
+        if(!BaseGraph::isImplementationAvailable(static_cast<BaseGraph::ImplementationType>(i)))
+        {
+            continue;
+        }
         BaseGraph::Ptr graph = BaseGraph::getInstance(static_cast<BaseGraph::ImplementationType>(i));
         BOOST_TEST_MESSAGE("BaseGraph implementation: " << graph->getImplementationTypeName());
 
@@ -149,6 +160,10 @@ BOOST_AUTO_TEST_CASE(iterator_over_edges_and_vertices)
 
     for(int i = BaseGraph::BOOST_DIRECTED_GRAPH; i < BaseGraph::IMPLEMENTATION_TYPE_END; ++i)
     {
+        if(!BaseGraph::isImplementationAvailable(static_cast<BaseGraph::ImplementationType>(i)))
+        {
+            continue;
+        }
         BaseGraph::Ptr graph = BaseGraph::getInstance(static_cast<BaseGraph::ImplementationType>(i));
         BOOST_TEST_MESSAGE("BaseGraph implementation: " << graph->getImplementationTypeName());
 
@@ -193,6 +208,10 @@ BOOST_AUTO_TEST_CASE(subgraph)
 {
     for(int i = BaseGraph::BOOST_DIRECTED_GRAPH; i < BaseGraph::IMPLEMENTATION_TYPE_END; ++i)
     {
+        if(!BaseGraph::isImplementationAvailable(static_cast<BaseGraph::ImplementationType>(i)))
+        {
+            continue;
+        }
         BaseGraph::Ptr graph = BaseGraph::getInstance(static_cast<BaseGraph::ImplementationType>(i));
         BOOST_TEST_MESSAGE("BaseGraph implementation: " << graph->getImplementationTypeName());
 
@@ -305,6 +324,10 @@ BOOST_AUTO_TEST_CASE(get_edges)
 {
     for(int i = BaseGraph::BOOST_DIRECTED_GRAPH; i < BaseGraph::IMPLEMENTATION_TYPE_END; ++i)
     {
+        if(!BaseGraph::isImplementationAvailable(static_cast<BaseGraph::ImplementationType>(i)))
+        {
+            continue;
+        }
         BaseGraph::Ptr graph = BaseGraph::getInstance(static_cast<BaseGraph::ImplementationType>(i));
         BOOST_TEST_MESSAGE("BaseGraph implementation: " << graph->getImplementationTypeName());
 

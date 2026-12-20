@@ -213,6 +213,10 @@ BOOST_AUTO_TEST_CASE(dot)
 {
     for(int i = BaseGraph::BOOST_DIRECTED_GRAPH; i < BaseGraph::IMPLEMENTATION_TYPE_END; ++i)
     {
+        if(!BaseGraph::isImplementationAvailable(static_cast<BaseGraph::ImplementationType>(i)))
+        {
+            continue;
+        }
         BaseGraph::Ptr graph = BaseGraph::getInstance(static_cast<BaseGraph::ImplementationType>(i));
         BOOST_TEST_MESSAGE("BaseGraph implementation: " << graph->getImplementationTypeName());
 
@@ -262,6 +266,10 @@ BOOST_AUTO_TEST_CASE(gexf)
 
     for(int i = BaseGraph::BOOST_DIRECTED_GRAPH; i < BaseGraph::IMPLEMENTATION_TYPE_END; ++i)
     {
+        if(!BaseGraph::isImplementationAvailable(static_cast<BaseGraph::ImplementationType>(i)))
+        {
+            continue;
+        }
         BaseGraph::Ptr graph = BaseGraph::getInstance(static_cast<BaseGraph::ImplementationType>(i));
         BOOST_TEST_MESSAGE("BaseGraph implementation: " << graph->getImplementationTypeName());
 
@@ -310,6 +318,10 @@ BOOST_AUTO_TEST_CASE(gexf_multiedge)
 
     for(int i = BaseGraph::BOOST_DIRECTED_GRAPH; i < BaseGraph::IMPLEMENTATION_TYPE_END; ++i)
     {
+        if(!BaseGraph::isImplementationAvailable(static_cast<BaseGraph::ImplementationType>(i)))
+        {
+            continue;
+        }
         BaseGraph::Ptr graph = BaseGraph::getInstance(static_cast<BaseGraph::ImplementationType>(i));
         BOOST_TEST_MESSAGE("BaseGraph implementation: " << graph->getImplementationTypeName());
 
@@ -387,6 +399,10 @@ BOOST_AUTO_TEST_CASE(dot_with_derived_types)
 {
     for(int i = BaseGraph::BOOST_DIRECTED_GRAPH; i < BaseGraph::IMPLEMENTATION_TYPE_END; ++i)
     {
+        if(!BaseGraph::isImplementationAvailable(static_cast<BaseGraph::ImplementationType>(i)))
+        {
+            continue;
+        }
         BaseGraph::Ptr graph = BaseGraph::getInstance(static_cast<BaseGraph::ImplementationType>(i));
         BOOST_TEST_MESSAGE("BaseGraph implementation: " << graph->getImplementationTypeName());
 

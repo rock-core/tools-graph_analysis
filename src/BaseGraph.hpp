@@ -45,6 +45,13 @@ public:
     static Ptr getInstance(ImplementationType type = LEMON_DIRECTED_GRAPH);
 
     /**
+     * Check whether graph_analysis has been built with the given
+     * implementation type: SNAP_DIRECTED_GRAPH is optional
+     * \return true if getInstance can create a graph of this type
+     */
+    static bool isImplementationAvailable(ImplementationType type);
+
+    /**
      * Add an observer to the set of observers (see BaseGraphObserver.hpp)
      */
     void addObserver(const BaseGraphObserver::Ptr& observer);

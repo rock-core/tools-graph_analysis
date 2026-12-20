@@ -4,7 +4,9 @@
 #include <sstream>
 #include "boost_graph/DirectedGraph.hpp"
 #include "lemon/Graph.hpp"
+#ifdef WITH_SNAP
 #include "snap/DirectedGraph.hpp"
+#endif
 #include "MapInitializer.hpp"
 
 namespace graph_analysis {
@@ -45,13 +47,36 @@ BaseGraph::Ptr BaseGraph::getInstance(ImplementationType type)
        case LEMON_DIRECTED_GRAPH:
            return BaseGraph::Ptr(new graph_analysis::lemon::DirectedGraph());
        case SNAP_DIRECTED_GRAPH:
+#ifdef WITH_SNAP
            return BaseGraph::Ptr(new graph_analysis::snap::DirectedGraph());
+#else
+           throw std::invalid_argument("BaseGraph::getInstance: implementation type "
+                   + ImplementationTypeTxt[type] + " is not available -- graph_analysis was built without SNAP");
+#endif
        default:
            std::stringstream ss;
            ss << type;
            throw std::invalid_argument("BaseGraph::getInstance: requested instanciation of unknown \
                    implementation type: " + ss.str());
    }
+}
+
+bool BaseGraph::isImplementationAvailable(ImplementationType type)
+{
+    switch(type)
+    {
+        case BOOST_DIRECTED_GRAPH:
+        case LEMON_DIRECTED_GRAPH:
+            return true;
+        case SNAP_DIRECTED_GRAPH:
+#ifdef WITH_SNAP
+            return true;
+#else
+            return false;
+#endif
+        default:
+            return false;
+    }
 }
 
 void BaseGraph::addObserver(const BaseGraphObserver::Ptr& observer)

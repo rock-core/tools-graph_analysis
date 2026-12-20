@@ -38,6 +38,33 @@ else(SCIP_FOUND)
 endif(SCIP_FOUND)
 endif(EMBED_SCIP)
 
+# SNAP is optional: without it, BaseGraph::SNAP_DIRECTED_GRAPH is not available
+# (see BaseGraph::isImplementationAvailable)
+option(WITH_SNAP "Build the SNAP graph implementation, if SNAP is installed" ON)
+set(GRAPH_ANALYSIS_PKGCONFIG_DEPS lemon base-lib gexf numeric libgvc yaml-cpp)
+if(WITH_SNAP)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(SNAP QUIET snap)
+    if(SNAP_FOUND)
+        message(STATUS "SNAP found: building graph implementation snap::DirectedGraph")
+        add_definitions(-DWITH_SNAP)
+        list(APPEND GRAPH_ANALYSIS_PKGCONFIG_DEPS snap)
+        list(APPEND EXTRA_CPP
+            snap/DirectedGraph.cpp
+            snap/DirectedSubGraph.cpp
+        )
+        list(APPEND EXTRA_HPP
+            snap/DirectedGraph.hpp
+            snap/DirectedSubGraph.hpp
+            snap/EdgeIterator.hpp
+            snap/Graph.hpp
+            snap/NodeIterator.hpp
+        )
+    else()
+        message(STATUS "SNAP not found: building without graph implementation snap::DirectedGraph")
+    endif()
+endif()
+
 rock_library(graph_analysis
     SOURCES
         Attribute.cpp
@@ -97,8 +124,6 @@ rock_library(graph_analysis
         percolation/strategies/RandomDraw.cpp
         percolation/strategies/UniformRandomEdgeRemoval.cpp
         percolation/strategies/UniformRandomVertexRemoval.cpp
-        snap/DirectedGraph.cpp
-        snap/DirectedSubGraph.cpp
         utils/MD5.cpp
         utils/Filesystem.cpp
         ${EXTRA_CPP}
@@ -186,16 +211,11 @@ rock_library(graph_analysis
         percolation/strategies/RandomDraw.hpp
         percolation/strategies/UniformRandomEdgeRemoval.hpp
         percolation/strategies/UniformRandomVertexRemoval.hpp
-        snap/DirectedGraph.hpp
-        snap/DirectedSubGraph.hpp
-        snap/EdgeIterator.hpp
-        snap/Graph.hpp
-        snap/NodeIterator.hpp
         utils/MD5.hpp
         utils/Filesystem.hpp
         ${EXTRA_HPP}
     DEPS_PKGCONFIG
-        lemon snap base-lib gexf numeric libgvc yaml-cpp
+        ${GRAPH_ANALYSIS_PKGCONFIG_DEPS}
     DEPS
         ${Boost_LIBRARIES}
 )
@@ -212,13 +232,15 @@ if(SCIP_FOUND)
 endif()
 endif()
 
-get_target_property(graph_analysis-linker_flags graph_analysis LINK_FLAGS)
-if(graph_analysis-linker_flags)
-    set(graph_analysis-linker_flags "${graph_analysis-linker_flags} -Wl,--exclude-libs=libsnap.a" )
-else()
-    set(graph_analysis-linker_flags "-Wl,--exclude-libs=libsnap.a" )
+if(SNAP_FOUND)
+    get_target_property(graph_analysis-linker_flags graph_analysis LINK_FLAGS)
+    if(graph_analysis-linker_flags)
+        set(graph_analysis-linker_flags "${graph_analysis-linker_flags} -Wl,--exclude-libs=libsnap.a" )
+    else()
+        set(graph_analysis-linker_flags "-Wl,--exclude-libs=libsnap.a" )
+    endif()
+    set_target_properties(graph_analysis PROPERTIES LINK_FLAGS ${graph_analysis-linker_flags})
 endif()
-set_target_properties(graph_analysis PROPERTIES LINK_FLAGS ${graph_analysis-linker_flags})
 
 set(GUI_SOURCES
         gui/ActionCommander.cpp
