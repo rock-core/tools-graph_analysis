@@ -1,14 +1,14 @@
 <package>
     <description brief="A graph library (frontend) for modeling and analysis">
         This library allows wrapping and extension of existing graph libraries for modeling and analysis.
-        It provides a unified interface for boost_graph, LEMON and SNAP and comes with a graphical interface to
+        It provides a unified interface for boost_graph, LEMON and SNAP (optional) and comes with a graphical interface to
         create graph based GUIs.
         Additionally it contains algorithms for multi-commodity min-cost flow optimization.
     </description>
-    <author>Thomas Roehr/thomas.roehr@dfki.de</author>
-    <maintainer>Thomas Roehr/thomas.roehr@dfki.de</maintainer>
+    <author>Thomas Roehr/roehr@simula.no</author>
+    <maintainer>Thomas Roehr/roehr@simula.no</maintainer>
     <license>LGPL-v2.1-or-later</license>
-    <url>https://git.hb.dfki.de/dfki-libraries/graph_analysis</url>
+    <url>https://github.com/rock-core/tools-graph_analysis</url>
     <logo>http://</logo>
     <depend package="base/cmake" />
     <depend package="base/types" />
