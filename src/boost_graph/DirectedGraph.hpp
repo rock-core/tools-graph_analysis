@@ -132,6 +132,14 @@ protected:
     virtual void removeVertexInternal(const Vertex::Ptr&);
 
     /**
+     * Rebuild the maps from element ids to vertex and edge descriptors
+     * from the graph: the vertices are stored in a vector (vecS), so
+     * removing a vertex renumbers the vertex descriptors of all vertices
+     * after it, and thereby invalidates the edge descriptors as well
+     */
+    void updateDescriptorMaps();
+
+    /**
      * \brief Add an edge
      * \return the created edge
      */

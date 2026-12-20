@@ -68,6 +68,47 @@ BOOST_AUTO_TEST_CASE(add_remove_edges_and_vertices)
     }
 }
 
+BOOST_AUTO_TEST_CASE(remove_vertex_keeps_remaining_vertices_and_edges)
+{
+    for(int i = BaseGraph::BOOST_DIRECTED_GRAPH; i < BaseGraph::IMPLEMENTATION_TYPE_END; ++i)
+    {
+        if(!BaseGraph::isImplementationAvailable(static_cast<BaseGraph::ImplementationType>(i)))
+        {
+            continue;
+        }
+        BaseGraph::Ptr graph = BaseGraph::getInstance(static_cast<BaseGraph::ImplementationType>(i));
+        BOOST_TEST_MESSAGE("BaseGraph implementation: " << graph->getImplementationTypeName());
+
+        Vertex::Ptr v0(new Vertex());
+        Vertex::Ptr v1(new Vertex());
+        Vertex::Ptr v2(new Vertex());
+        graph->addVertex(v0);
+        graph->addVertex(v1);
+        graph->addVertex(v2);
+
+        Edge::Ptr e12(new Edge(v1, v2));
+        graph->addEdge(e12);
+
+        // removing the first vertex must not affect the access to the others
+        BOOST_REQUIRE_NO_THROW(graph->removeVertex(v0));
+        BOOST_REQUIRE_EQUAL(graph->getVertexCount(), 2);
+        BOOST_REQUIRE_EQUAL(graph->getEdgeCount(), 1);
+        BOOST_REQUIRE(graph->getVertex(graph->getVertexId(v1)) == v1);
+        BOOST_REQUIRE(graph->getVertex(graph->getVertexId(v2)) == v2);
+        BOOST_REQUIRE(graph->getEdge(graph->getEdgeId(e12)) == e12);
+
+        std::vector<Edge::Ptr> edges = graph->getEdges(v1, v2);
+        BOOST_REQUIRE_EQUAL(edges.size(), 1);
+        BOOST_REQUIRE(edges[0] == e12);
+
+        BOOST_REQUIRE_NO_THROW(graph->removeEdge(e12));
+        BOOST_REQUIRE_NO_THROW(graph->removeVertex(v1));
+        BOOST_REQUIRE_NO_THROW(graph->removeVertex(v2));
+        BOOST_REQUIRE_EQUAL(graph->getVertexCount(), 0);
+        BOOST_REQUIRE_EQUAL(graph->getEdgeCount(), 0);
+    }
+}
+
 BOOST_AUTO_TEST_CASE(clone)
 {
     for(int i = BaseGraph::BOOST_DIRECTED_GRAPH; i < BaseGraph::IMPLEMENTATION_TYPE_END; ++i)

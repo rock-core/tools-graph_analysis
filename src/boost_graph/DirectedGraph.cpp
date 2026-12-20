@@ -92,6 +92,24 @@ void DirectedGraph::removeVertexInternal(const Vertex::Ptr& vertex)
     mVertexMap.erase(vertexId);
     boost::clear_vertex(vertexDescriptor, mGraph);
     boost::remove_vertex(vertexDescriptor, mGraph);
+    updateDescriptorMaps();
+}
+
+void DirectedGraph::updateDescriptorMaps()
+{
+    mVertexMap.clear();
+    VertexIteratorImpl vi, vertexEnd;
+    for(boost::tie(vi, vertexEnd) = boost::vertices(mGraph); vi != vertexEnd; ++vi)
+    {
+        mVertexMap.insert(VertexMap::value_type(getVertexId(mGraph[*vi]), *vi));
+    }
+
+    mEdgeMap.clear();
+    EdgeIteratorImpl ei, edgeEnd;
+    for(boost::tie(ei, edgeEnd) = boost::edges(mGraph); ei != edgeEnd; ++ei)
+    {
+        mEdgeMap.insert(EdgeMap::value_type(getEdgeId(mGraph[*ei]), *ei));
+    }
 }
 
 Vertex::Ptr DirectedGraph::getVertex(GraphElementId id) const
