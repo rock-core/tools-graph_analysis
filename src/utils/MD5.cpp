@@ -28,7 +28,7 @@ std::string MD5Digest::md5Sum(const std::string& filename)
         }
     }
     pclose(pipe);
-    return fileBuffer;
+    return result;
 }
 
 } // end namespace utils

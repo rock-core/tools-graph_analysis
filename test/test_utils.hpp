@@ -9,8 +9,8 @@
 extern std::vector<graph_analysis::algorithms::LPSolver::Type> solverTypes;
 
 /**
- * Retrieve the root directory by analysing the current execution path:
- * returns /../graph_analysis/ as path
+ * Retrieve the source folder of graph_analysis, with a trailing '/'
+ * (set at build time, see test/CMakeLists.txt)
  */
 std::string getRootDir();
 #endif

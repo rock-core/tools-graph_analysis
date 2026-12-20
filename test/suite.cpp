@@ -5,12 +5,9 @@
 #include <boost/test/unit_test.hpp>
 #include "test_utils.hpp"
 
+// The source folder of graph_analysis, with a trailing '/', as set by
+// test/CMakeLists.txt
 std::string getRootDir()
 {
-    char buffer[1024];
-    BOOST_REQUIRE_MESSAGE( readlink("/proc/self/exe", buffer, 1024) != -1, "Retrieving current execution path");
-    std::string str(buffer);
-    std::string executionDir = str.substr(0, str.rfind("graph_analysis/"));
-    std::string configurationPath = executionDir + "graph_analysis/";
-    return configurationPath;
+    return GRAPH_ANALYSIS_SOURCE_DIR;
 }

@@ -27,3 +27,7 @@ rock_testsuite(graph_analysis-test
     algorithms/test_LPProblem.cpp
     ${EXTRA_TEST_CPP}
     DEPS graph_analysis)
+
+# test data are read from (and written to) <source folder>/test/data, see getRootDir
+target_compile_definitions(graph_analysis-test PRIVATE
+    GRAPH_ANALYSIS_SOURCE_DIR="${PROJECT_SOURCE_DIR}/")
