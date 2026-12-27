@@ -58,9 +58,21 @@ if(CYTHON)
             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
             )
 
+        # Install the module itself (no egg) into
+        # <prefix>/lib/pythonX.Y/site-packages, where autoproj looks for it:
+        # setuptools would otherwise install an egg, on Debian and Ubuntu
+        # under <prefix>/local/lib/pythonX.Y/dist-packages
+        execute_process(
+            COMMAND ${Python_EXECUTABLE} -c "import sys; print('python{}.{}'.format(*sys.version_info[:2]))"
+            OUTPUT_VARIABLE PYTHON_LIBDIR_NAME
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+        )
+        set(PYTHON_INSTALL_DIR ${CMAKE_INSTALL_PREFIX}/lib/${PYTHON_LIBDIR_NAME}/site-packages)
         install(
           CODE "execute_process(
             COMMAND ${Python_EXECUTABLE} ${SETUP_PY} install --prefix=${CMAKE_INSTALL_PREFIX}
+                --install-lib=${PYTHON_INSTALL_DIR}
+                --single-version-externally-managed --root=/
             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})"
         )
 
