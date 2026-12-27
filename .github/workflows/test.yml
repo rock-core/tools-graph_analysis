@@ -1,14 +1,27 @@
 name: test
 on: [push]
+permissions:
+  contents: read
 jobs:
   unittests:
     strategy:
+      fail-fast: false
       matrix:
-        os: ["ubuntu:20.04", "ubuntu:22.04"]
+        os: ["ubuntu:22.04", "ubuntu:24.04", "ubuntu:26.04"]
         package: ["tools/graph_analysis"]
         seed_config: [".ci/autoproj-config.yml"]
     runs-on: ubuntu-latest
     steps:
+      - name: Free disk space
+        # the full Debug build of all dependencies may not fit on the runner's
+        # disk otherwise; these toolchains are not used here
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc \
+              /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift
+          sudo docker image prune --all --force
+          df -h /
+
       - name: Checkout
         uses: actions/checkout@v4
 
@@ -17,6 +30,13 @@ jobs:
         with:
           repository: 2maz/rock-github-workflow
           path: rock-github-workflow
+
+      - name: Apply package / branch specific overrides
+        run: |
+          if [ -d .ci/overrides.d/ ]; then
+             echo "Copying overrides from .ci/"
+             cp -R .ci/overrides.d/* rock-github-workflow/docker/overrides.d/
+          fi
 
       - name: Build
         run: docker build -t rock/${{ matrix.os }} -f rock-github-workflow/docker/Dockerfile .
@@ -29,6 +49,3 @@ jobs:
         run: docker run rock/${{ matrix.os }}
                 /bin/bash -c
                   "source /home/docker/rock_test/env.sh; CTEST_OUTPUT_ON_FAILURE=1 BOOST_TEST_CATCH_SYSTEM_ERRORS=\"no\" make -C /home/docker/rock_test/${{ matrix.package }}/build test"
-
-
-

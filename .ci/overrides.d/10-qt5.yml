@@ -1,0 +1,21 @@
+# Replaces docker/overrides.d/10-qt5.yml of rock-github-workflow (the CI copies
+# .ci/overrides.d over it): its feature/qt5 branches are outdated, and the
+# feature/qt5 branch of rock-core/package_set fails with Ruby >= 3.2
+# (File.exists?, Ubuntu 24.04). The master branches support Qt5.
+- pkg_set:github:/rock-core/package_set.git:
+  tag:
+  branch: master
+  commit:
+
+- pkg_set:github:/rock-core/rock-package_set.git:
+  tag:
+  branch: master
+  commit:
+
+- gui/vizkit3d:
+  github: rock-core/gui-vizkit3d
+  branch: master
+
+- base/types:
+  github: rock-core/base-types
+  branch: master
