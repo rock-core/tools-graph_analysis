@@ -1,0 +1,25 @@
+# osdeps for Ubuntu 26.04, which the package sets do not cover yet (each entry
+# replaces the package sets' definition as a whole, so the other systems are
+# repeated from rock-package_set)
+
+# Lemon 1.3.1 as built from source by rock-package_set sets policy CMP0048 to
+# OLD, which CMake 4 no longer supports: use Ubuntu's package (it provides
+# lemon.pc). Where the osdep is nonexistent, autoproj builds external/lemon
+# from source.
+external/lemon:
+    ubuntu:
+        '26.04': liblemon-dev
+        default: nonexistent
+    default: nonexistent
+
+# The neato layout (used by graph_analysis) is a separate plugin package since
+# Ubuntu 26.04
+graphviz:
+    ubuntu:
+        '26.04': [ graphviz, graphviz-dev, libgvplugin-neato-layout8 ]
+        default: [ graphviz, graphviz-dev ]
+    debian: [ graphviz, graphviz-dev ]
+    gentoo: media-gfx/graphviz
+    fedora: [ graphviz, graphviz-devel ]
+    arch,manjarolinux: graphviz
+    opensuse: graphviz-devel
