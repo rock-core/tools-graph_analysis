@@ -2,8 +2,8 @@
 import sys
 import shutil
 import os
-from distutils.core import setup, Extension
-from distutils.sysconfig import get_config_vars
+from setuptools import setup, Extension
+from sysconfig import get_config_vars
 from Cython.Build import cythonize
 
 compile_args = ['-g', '-std=c++11']
@@ -24,7 +24,8 @@ def strict_prototypes_workaround():
                                  if flag != '-Wstrict-prototypes')
 
 
-# https://bloerg.net/2012/11/10/cmake-and-distutils.html
+# https://bloerg.net/2012/11/10/cmake-and-distutils.html (distutils was removed
+# in Python 3.12: setuptools provides the same interface)
 if __name__ == '__main__':
     strict_prototypes_workaround()
 
