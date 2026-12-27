@@ -1,0 +1,7 @@
+# orocos-toolchain/autoproj defines ruby-dev only in its osdeps files for the
+# Ruby versions it knows (up to orocos.osdeps-ruby32, all as 'ignore'): with
+# Ruby 3.3 (Ubuntu 26.04) the osdeps that refer to it fail to resolve. The CI
+# helper (rock-github-workflow) moves *.osdeps into the main configuration;
+# the CI image installs ruby-dev itself.
+ruby-dev:
+    default: ignore
